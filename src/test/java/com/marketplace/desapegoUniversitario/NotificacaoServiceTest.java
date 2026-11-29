@@ -1,6 +1,7 @@
 package com.marketplace.desapegoUniversitario;
 
 import com.marketplace.desapegoUniversitario.domain.DispositivoFCM;
+import com.marketplace.desapegoUniversitario.domain.Notificacao;
 import com.marketplace.desapegoUniversitario.domain.Role;
 import com.marketplace.desapegoUniversitario.domain.Usuario;
 import com.marketplace.desapegoUniversitario.repository.DispositivoFCMRepository;
@@ -25,11 +26,14 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -77,6 +81,20 @@ class NotificacaoServiceTest {
 
     private DispositivoFCM dispositivo(String token, Instant criadoEm) {
         return new DispositivoFCM(UUID.randomUUID(), destinatario, token, criadoEm);
+    }
+
+    private NotificacaoService serviceComTtl(Duration ttl) {
+        return new NotificacaoService(notificacaoRepository, dispositivoRepository,
+                usuarioRepository, notificadorPush, TRANSACAO_SIMULADA, Duration.ofDays(90), 500, ttl);
+    }
+
+    private void salvarComIds(UUID... ids) {
+        AtomicInteger indice = new AtomicInteger();
+        when(notificacaoRepository.save(any(Notificacao.class))).thenAnswer(invocacao -> {
+            Notificacao entidade = invocacao.getArgument(0);
+            entidade.setId(ids[indice.getAndIncrement() % ids.length]);
+            return entidade;
+        });
     }
 
     @Test
@@ -192,5 +210,72 @@ class NotificacaoServiceTest {
         service.removerDispositivo("  token-fcm  ", EMAIL);
 
         verify(dispositivoRepository).delete(dispositivo);
+    }
+
+    @Test
+    void pushDuplicadoParaMesmaNotificacaoNaoDeveSerEnviadoDuasVezes() {
+        salvarComIds(UUID.randomUUID());
+        when(usuarioRepository.findById(destinatarioId)).thenReturn(Optional.of(destinatario));
+        when(dispositivoRepository.findByUsuarioId(destinatarioId))
+                .thenReturn(List.of(dispositivo("token-1", Instant.now())));
+        when(notificadorPush.enviar("token-1", "Titulo", "Mensagem")).thenReturn(true);
+        NotificacaoService comIdempotencia = serviceComTtl(Duration.ofMinutes(5));
+
+        TransactionSynchronizationManager.initSynchronization();
+        try {
+            comIdempotencia.notificar(destinatarioId, "Titulo", "Mensagem", "MENSAGEM", null);
+            TransactionSynchronizationManager.getSynchronizations()
+                    .forEach(TransactionSynchronization::afterCommit);
+            TransactionSynchronizationManager.getSynchronizations()
+                    .forEach(TransactionSynchronization::afterCommit);
+        } finally {
+            TransactionSynchronizationManager.clearSynchronization();
+        }
+
+        verify(notificadorPush, times(1)).enviar("token-1", "Titulo", "Mensagem");
+    }
+
+    @Test
+    void notificacoesDiferentesDevemEnviarPushMesmoParaOMesmoDispositivo() {
+        salvarComIds(UUID.randomUUID(), UUID.randomUUID());
+        when(usuarioRepository.findById(destinatarioId)).thenReturn(Optional.of(destinatario));
+        when(dispositivoRepository.findByUsuarioId(destinatarioId))
+                .thenReturn(List.of(dispositivo("token-1", Instant.now())));
+        when(notificadorPush.enviar("token-1", "Titulo", "Mensagem")).thenReturn(true);
+        NotificacaoService comIdempotencia = serviceComTtl(Duration.ofMinutes(5));
+
+        comIdempotencia.notificar(destinatarioId, "Titulo", "Mensagem", "MENSAGEM", null);
+        comIdempotencia.notificar(destinatarioId, "Titulo", "Mensagem", "MENSAGEM", null);
+
+        verify(notificadorPush, times(2)).enviar("token-1", "Titulo", "Mensagem");
+    }
+
+    @Test
+    void idempotenciaDoPushDeveExpirarAposOTtl() throws Exception {
+        salvarComIds(UUID.randomUUID());
+        when(usuarioRepository.findById(destinatarioId)).thenReturn(Optional.of(destinatario));
+        when(dispositivoRepository.findByUsuarioId(destinatarioId))
+                .thenReturn(List.of(dispositivo("token-1", Instant.now())));
+        when(notificadorPush.enviar("token-1", "Titulo", "Mensagem")).thenReturn(true);
+        NotificacaoService comIdempotencia = serviceComTtl(Duration.ofMillis(10));
+
+        TransactionSynchronizationManager.initSynchronization();
+        try {
+            comIdempotencia.notificar(destinatarioId, "Titulo", "Mensagem", "MENSAGEM", null);
+            TransactionSynchronizationManager.getSynchronizations()
+                    .forEach(TransactionSynchronization::afterCommit);
+            Thread.sleep(30);
+            TransactionSynchronizationManager.getSynchronizations()
+                    .forEach(TransactionSynchronization::afterCommit);
+        } finally {
+            TransactionSynchronizationManager.clearSynchronization();
+        }
+
+        verify(notificadorPush, times(2)).enviar("token-1", "Titulo", "Mensagem");
+    }
+
+    @Test
+    void deveRejeitarTtlDeIdempotenciaInvalido() {
+        assertThrows(IllegalArgumentException.class, () -> serviceComTtl(Duration.ZERO));
     }
 }

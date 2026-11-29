@@ -1,5 +1,7 @@
 package com.marketplace.desapegoUniversitario.service;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import com.marketplace.desapegoUniversitario.domain.DispositivoFCM;
 import com.marketplace.desapegoUniversitario.domain.Notificacao;
 import com.marketplace.desapegoUniversitario.domain.Usuario;
@@ -10,6 +12,7 @@ import com.marketplace.desapegoUniversitario.repository.DispositivoFCMRepository
 import com.marketplace.desapegoUniversitario.repository.NotificacaoRepository;
 import com.marketplace.desapegoUniversitario.repository.UsuarioRepository;
 import com.marketplace.desapegoUniversitario.util.Paginas;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -40,14 +43,31 @@ public class NotificacaoService {
     private final TransactionTemplate transacaoIsolada;
     private final Duration deviceTtl;
     private final int cleanupLote;
+    private final Cache<String, Boolean> pushesRecentes;
 
     public NotificacaoService(NotificacaoRepository notificacaoRepository,
                               DispositivoFCMRepository dispositivoRepository,
                               UsuarioRepository usuarioRepository,
                               NotificadorPush notificadorPush,
                               PlatformTransactionManager transactionManager,
+                              Duration deviceTtl,
+                              int cleanupLote) {
+        this(notificacaoRepository, dispositivoRepository, usuarioRepository, notificadorPush,
+                transactionManager, deviceTtl, cleanupLote, Duration.ofMinutes(5));
+    }
+
+    @Autowired
+    public NotificacaoService(NotificacaoRepository notificacaoRepository,
+                              DispositivoFCMRepository dispositivoRepository,
+                              UsuarioRepository usuarioRepository,
+                              NotificadorPush notificadorPush,
+                              PlatformTransactionManager transactionManager,
                               @Value("${app.fcm.device-ttl:P90D}") Duration deviceTtl,
-                              @Value("${app.fcm.cleanup-lote:500}") int cleanupLote) {
+                              @Value("${app.fcm.cleanup-lote:500}") int cleanupLote,
+                              @Value("${app.fcm.idempotencia.ttl:${FCM_IDEMPOTENCIA_TTL:PT5M}}") Duration idempotenciaTtl) {
+        if (idempotenciaTtl == null || idempotenciaTtl.isZero() || idempotenciaTtl.isNegative()) {
+            throw new IllegalArgumentException("TTL de idempotência FCM deve ser positivo");
+        }
         this.notificacaoRepository = notificacaoRepository;
         this.dispositivoRepository = dispositivoRepository;
         this.usuarioRepository = usuarioRepository;
@@ -56,6 +76,10 @@ public class NotificacaoService {
         this.transacaoIsolada.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         this.deviceTtl = deviceTtl;
         this.cleanupLote = cleanupLote;
+        this.pushesRecentes = Caffeine.newBuilder()
+                .expireAfterWrite(idempotenciaTtl)
+                .maximumSize(10_000)
+                .build();
     }
 
     @Transactional
@@ -63,18 +87,21 @@ public class NotificacaoService {
                           String tipo, UUID referenciaId) {
         Usuario destinatario = usuarioRepository.findById(destinatarioId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado"));
-        notificacaoRepository.save(new Notificacao(
+        Notificacao salva = notificacaoRepository.save(new Notificacao(
                 null, destinatario, titulo, mensagem, tipo, referenciaId, null, Instant.now()));
+        UUID notificacaoId = salva != null && salva.getId() != null ? salva.getId() : UUID.randomUUID();
         limparDispositivosAntigos();
         List<DispositivoFCM> dispositivos = dispositivoRepository.findByUsuarioId(destinatarioId);
-        agendarPush(dispositivos, titulo, mensagem);
+        agendarPush(dispositivos, titulo, mensagem, notificacaoId);
     }
 
-    private void agendarPush(List<DispositivoFCM> dispositivos, String titulo, String mensagem) {
+    private void agendarPush(List<DispositivoFCM> dispositivos, String titulo, String mensagem,
+                             UUID notificacaoId) {
         if (dispositivos.isEmpty()) {
             return;
         }
-        Runnable envio = () -> dispositivos.forEach(dispositivo -> enviarPush(dispositivo, titulo, mensagem));
+        Runnable envio = () -> dispositivos.forEach(dispositivo ->
+                enviarPush(dispositivo, titulo, mensagem, notificacaoId));
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
@@ -87,15 +114,26 @@ public class NotificacaoService {
         }
     }
 
-    private void enviarPush(DispositivoFCM dispositivo, String titulo, String mensagem) {
+    private void enviarPush(DispositivoFCM dispositivo, String titulo, String mensagem,
+                            UUID notificacaoId) {
+        // Idempotência: a mesma notificação nunca deve gerar dois pushes para o mesmo dispositivo,
+        // mesmo que o callback pós-commit seja disparado mais de uma vez.
+        String chave = notificacaoId + "|" + dispositivo.getToken();
+        if (pushesRecentes.asMap().putIfAbsent(chave, Boolean.TRUE) != null) {
+            log.debug("Push FCM duplicado ignorado: notificação={} dispositivo={}",
+                    notificacaoId, dispositivo.getId());
+            return;
+        }
         try {
             if (notificadorPush.enviar(dispositivo.getToken(), titulo, mensagem)) {
                 return;
             }
         } catch (RuntimeException e) {
             log.warn("Falha inesperada no push FCM: {}", e.getClass().getSimpleName());
+            pushesRecentes.invalidate(chave);
             return;
         }
+        pushesRecentes.invalidate(chave);
         try {
             transacaoIsolada.executeWithoutResult(status -> dispositivoRepository.delete(dispositivo));
         } catch (RuntimeException e) {

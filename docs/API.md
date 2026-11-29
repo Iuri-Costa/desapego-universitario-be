@@ -348,6 +348,7 @@ Todas as rotas exigem `ROLE_ADMIN` no filtro HTTP e também `@PreAuthorize("hasR
 | DELETE | `/admin/anuncios/{id}` | `curl -X DELETE "$BASE/admin/anuncios/$ID" -H "$AUTH"` | `204`; soft delete por moderação |
 | GET | `/admin/denuncias` | `curl "$BASE/admin/denuncias?status=PENDENTE&page=0&size=20" -H "$AUTH"` | `200` `PaginadoDTO<DenunciaResponseDTO>` |
 | POST | `/admin/denuncias/{id}/resolucao` | `curl -X POST "$BASE/admin/denuncias/77777777-7777-7777-7777-777777777777/resolucao" -H "$AUTH" -H 'Content-Type: application/json' -d '{"status":"RESOLVIDA","removerAnuncio":true}'` | `200` denúncia resolvida |
+| GET | `/admin/auditorias` | `curl "$BASE/admin/auditorias?acao=RESOLUCAO_DENUNCIA&page=0&size=20" -H "$AUTH"` | `200` `PaginadoDTO<AuditoriaAdminResponseDTO>`; `acao` opcional filtra por `PROMOCAO_ADMIN` ou `RESOLUCAO_DENUNCIA` |
 
 `DenunciaResponseDTO`:
 
@@ -364,7 +365,21 @@ Todas as rotas exigem `ROLE_ADMIN` no filtro HTTP e também `@PreAuthorize("hasR
 }
 ```
 
-A flag `moderado` está no response, mas não remove anúncio da busca; para isso use `DELETE /admin/anuncios/{id}` ou `removerAnuncio=true` na resolução.
+`AuditoriaAdminResponseDTO`:
+
+```json
+{
+  "id": "88888888-8888-8888-8888-888888888888",
+  "acao": "RESOLUCAO_DENUNCIA",
+  "atorId": "99999999-9999-9999-9999-999999999999",
+  "alvoTipo": "DENUNCIA",
+  "alvoId": "77777777-7777-7777-7777-777777777777",
+  "detalhes": "status=RESOLVIDA, removerAnuncio=true",
+  "criadoEm": "2026-11-22T16:10:00Z"
+}
+```
+
+A flag `moderado` está no response, mas não remove anúncio da busca; para isso use `DELETE /admin/anuncios/{id}` ou `removerAnuncio=true` na resolução. A resolução de denúncia e a promoção automática por `ADMIN_BOOTSTRAP_EMAIL` geram registros consultáveis em `/admin/auditorias`.
 
 ---
 
