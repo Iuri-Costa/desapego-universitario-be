@@ -10,8 +10,10 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 
+import java.io.IOException;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
+import java.time.Duration;
 import java.util.Base64;
 import java.util.Map;
 
@@ -23,6 +25,7 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withException;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
@@ -56,10 +59,15 @@ class FcmNotificadorPushTest {
     }
 
     private FcmNotificadorPush novoNotificador(String json) throws Exception {
+        return novoNotificador(json, 1, Duration.ZERO, Duration.ZERO);
+    }
+
+    private FcmNotificadorPush novoNotificador(String json, int tentativas,
+                                               Duration backoffInicial, Duration backoffMaximo) throws Exception {
         RestClient.Builder builder = RestClient.builder();
         server = MockRestServiceServer.bindTo(builder).build();
         return new FcmNotificadorPush(builder.build(), objectMapper, json,
-                "", "escopo-teste", OAUTH_URL, SEND_URL);
+                "", "escopo-teste", OAUTH_URL, SEND_URL, tentativas, backoffInicial, backoffMaximo);
     }
 
     private void esperarOAuth() {
@@ -149,5 +157,97 @@ class FcmNotificadorPushTest {
 
         assertThrows(IllegalArgumentException.class, () -> new FcmNotificadorPush(
                 builder.build(), objectMapper, json, "", "escopo-teste", OAUTH_URL, SEND_URL));
+    }
+
+    @Test
+    void deveRetentarFalhaTransitoriaAteSucesso() throws Exception {
+        FcmNotificadorPush comRetry = novoNotificador(credenciais(
+                "firebase@test-project.iam.gserviceaccount.com", "test-project", pem),
+                3, Duration.ZERO, Duration.ZERO);
+        esperarOAuth();
+        server.expect(requestTo(SEND_URI)).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE)
+                .contentType(MediaType.APPLICATION_JSON).body("{\"error\":{\"code\":503}}"));
+        server.expect(requestTo(SEND_URI)).andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS)
+                .contentType(MediaType.APPLICATION_JSON).body("{\"error\":{\"code\":429}}"));
+        esperarEnvio();
+
+        assertTrue(comRetry.enviar("device-token", "Titulo", "Mensagem"));
+        server.verify();
+    }
+
+    @Test
+    void devePararAposLimiteDeTentativas() throws Exception {
+        FcmNotificadorPush comRetry = novoNotificador(credenciais(
+                "firebase@test-project.iam.gserviceaccount.com", "test-project", pem),
+                3, Duration.ZERO, Duration.ZERO);
+        esperarOAuth();
+        for (int i = 0; i < 3; i++) {
+            server.expect(requestTo(SEND_URI)).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE)
+                    .contentType(MediaType.APPLICATION_JSON).body("{\"error\":{\"code\":503}}"));
+        }
+
+        assertTrue(comRetry.enviar("device-token", "Titulo", "Mensagem"));
+        server.verify();
+    }
+
+    @Test
+    void deveRetentarQuandoTimeoutDeLeituraOcorre() throws Exception {
+        FcmNotificadorPush comRetry = novoNotificador(credenciais(
+                "firebase@test-project.iam.gserviceaccount.com", "test-project", pem),
+                2, Duration.ZERO, Duration.ZERO);
+        esperarOAuth();
+        server.expect(requestTo(SEND_URI))
+                .andRespond(withException(new IOException("Read timed out")));
+        esperarEnvio();
+
+        assertTrue(comRetry.enviar("device-token", "Titulo", "Mensagem"));
+        server.verify();
+    }
+
+    @Test
+    void naoDeveRetentarTokenInvalido() throws Exception {
+        FcmNotificadorPush comRetry = novoNotificador(credenciais(
+                "firebase@test-project.iam.gserviceaccount.com", "test-project", pem),
+                3, Duration.ZERO, Duration.ZERO);
+        esperarOAuth();
+        server.expect(requestTo(SEND_URI)).andRespond(withStatus(HttpStatus.NOT_FOUND)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body("{\"error\":{\"code\":404,\"status\":\"UNREGISTERED\"}}"));
+
+        assertFalse(comRetry.enviar("token-antigo", "Titulo", "Mensagem"));
+        server.verify();
+    }
+
+    @Test
+    void deveAplicarBackoffExponencialEntreTentativas() throws Exception {
+        FcmNotificadorPush comRetry = novoNotificador(credenciais(
+                "firebase@test-project.iam.gserviceaccount.com", "test-project", pem),
+                3, Duration.ofMillis(20), Duration.ofMillis(40));
+        esperarOAuth();
+        server.expect(requestTo(SEND_URI)).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE)
+                .contentType(MediaType.APPLICATION_JSON).body("{\"error\":{\"code\":503}}"));
+        server.expect(requestTo(SEND_URI)).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE)
+                .contentType(MediaType.APPLICATION_JSON).body("{\"error\":{\"code\":503}}"));
+        esperarEnvio();
+
+        long inicio = System.nanoTime();
+        assertTrue(comRetry.enviar("device-token", "Titulo", "Mensagem"));
+        long decorrido = Duration.ofNanos(System.nanoTime() - inicio).toMillis();
+
+        assertTrue(decorrido >= 40, "Backoff não foi aplicado: " + decorrido + "ms");
+        server.verify();
+    }
+
+    @Test
+    void deveRejeitarConfiguracaoDeRetryInvalida() throws Exception {
+        String json = credenciais("firebase@test-project.iam.gserviceaccount.com", "test-project", pem);
+        RestClient cliente = RestClient.builder().build();
+
+        assertThrows(IllegalArgumentException.class, () -> new FcmNotificadorPush(
+                cliente, objectMapper, json, "", "escopo-teste", OAUTH_URL, SEND_URL,
+                0, Duration.ZERO, Duration.ZERO));
+        assertThrows(IllegalArgumentException.class, () -> new FcmNotificadorPush(
+                cliente, objectMapper, json, "", "escopo-teste", OAUTH_URL, SEND_URL,
+                3, Duration.ofSeconds(2), Duration.ofMillis(200)));
     }
 }
