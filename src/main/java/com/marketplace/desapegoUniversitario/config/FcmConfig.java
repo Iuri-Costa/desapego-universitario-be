@@ -41,11 +41,16 @@ public class FcmConfig {
             @Value("${app.fcm.project-id:}") String projectId,
             @Value("${app.fcm.scope:https://www.googleapis.com/auth/firebase.messaging}") String scope,
             @Value("${app.fcm.oauth-url:https://oauth2.googleapis.com/token}") String oauthUrl,
-            @Value("${app.fcm.send-url:https://fcm.googleapis.com/v1}") String sendUrl) throws Exception {
+            @Value("${app.fcm.send-url:https://fcm.googleapis.com/v1}") String sendUrl,
+            @Value("${app.fcm.retry.max-tentativas:${FCM_RETRY_TENTATIVAS:3}}") int maxTentativas,
+            @Value("${app.fcm.retry.backoff-inicial:${FCM_RETRY_BACKOFF_INICIAL:200ms}}") Duration backoffInicial,
+            @Value("${app.fcm.retry.backoff-maximo:${FCM_RETRY_BACKOFF_MAXIMO:2s}}") Duration backoffMaximo) throws Exception {
         String json = credenciais.trim().startsWith("{")
                 ? credenciais
                 : Files.readString(Path.of(credenciais));
-        return new FcmNotificadorPush(fcmRestClient, objectMapper, json, projectId, scope, oauthUrl, sendUrl);
+        // Cada tentativa usa o mesmo cliente, logo o timeout de leitura configurado acima é preservado.
+        return new FcmNotificadorPush(fcmRestClient, objectMapper, json, projectId, scope, oauthUrl, sendUrl,
+                maxTentativas, backoffInicial, backoffMaximo);
     }
 
     @Bean

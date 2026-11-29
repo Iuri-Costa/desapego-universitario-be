@@ -8,11 +8,14 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 
 import java.security.KeyFactory;
 import java.security.PrivateKey;
 import java.security.spec.PKCS8EncodedKeySpec;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.Date;
@@ -31,12 +34,29 @@ public class FcmNotificadorPush implements NotificadorPush {
     private final String scope;
     private final String oauthUrl;
     private final String sendUrl;
+    private final int maxTentativas;
+    private final Duration backoffInicial;
+    private final Duration backoffMaximo;
 
     private volatile String accessToken;
     private volatile Instant expiracao;
 
     public FcmNotificadorPush(RestClient restClient, ObjectMapper objectMapper, String jsonCredenciais,
                               String projectId, String scope, String oauthUrl, String sendUrl) throws Exception {
+        this(restClient, objectMapper, jsonCredenciais, projectId, scope, oauthUrl, sendUrl,
+                3, Duration.ofMillis(200), Duration.ofSeconds(2));
+    }
+
+    public FcmNotificadorPush(RestClient restClient, ObjectMapper objectMapper, String jsonCredenciais,
+                              String projectId, String scope, String oauthUrl, String sendUrl,
+                              int maxTentativas, Duration backoffInicial, Duration backoffMaximo) throws Exception {
+        if (maxTentativas < 1) {
+            throw new IllegalArgumentException("Número de tentativas FCM deve ser positivo");
+        }
+        if (backoffInicial == null || backoffMaximo == null || backoffInicial.isNegative()
+                || backoffMaximo.isNegative() || backoffMaximo.compareTo(backoffInicial) < 0) {
+            throw new IllegalArgumentException("Configuração de backoff FCM inválida");
+        }
         this.restClient = restClient;
         this.objectMapper = objectMapper;
         JsonNode credenciais = objectMapper.readTree(jsonCredenciais);
@@ -51,6 +71,9 @@ public class FcmNotificadorPush implements NotificadorPush {
         this.scope = scope;
         this.oauthUrl = oauthUrl;
         this.sendUrl = sendUrl;
+        this.maxTentativas = maxTentativas;
+        this.backoffInicial = backoffInicial;
+        this.backoffMaximo = backoffMaximo;
     }
 
     @Override
@@ -58,28 +81,65 @@ public class FcmNotificadorPush implements NotificadorPush {
         if (tokenDispositivo == null || tokenDispositivo.isBlank()) {
             return true;
         }
-        try {
-            Map<String, Object> corpo = Map.of("message", Map.of(
-                    "token", tokenDispositivo,
-                    "notification", Map.of("title", titulo, "body", mensagem)));
-            restClient.post()
-                    .uri(sendUrl + "/projects/" + projectId + "/messages:send")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .header("Authorization", "Bearer " + tokenAcesso())
-                    .body(corpo)
-                    .retrieve()
-                    .toBodilessEntity();
-            return true;
-        } catch (HttpClientErrorException e) {
-            if (tokenInvalidado(e.getStatusCode(), e.getResponseBodyAsString())) {
-                log.warn("Token FCM inválido; status={}", e.getStatusCode().value());
-                return false;
+        Map<String, Object> corpo = Map.of("message", Map.of(
+                "token", tokenDispositivo,
+                "notification", Map.of("title", titulo, "body", mensagem)));
+        for (int tentativa = 1; ; tentativa++) {
+            try {
+                restClient.post()
+                        .uri(sendUrl + "/projects/" + projectId + "/messages:send")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", "Bearer " + tokenAcesso())
+                        .body(corpo)
+                        .retrieve()
+                        .toBodilessEntity();
+                return true;
+            } catch (HttpClientErrorException e) {
+                if (tokenInvalidado(e.getStatusCode(), e.getResponseBodyAsString())) {
+                    log.warn("Token FCM inválido; status={}", e.getStatusCode().value());
+                    return false;
+                }
+                if (!deveRetentar(tentativa, e.getStatusCode().value())) {
+                    log.warn("Falha ao enviar notificação push FCM: status={}", e.getStatusCode().value());
+                    return true;
+                }
+            } catch (HttpServerErrorException e) {
+                if (!deveRetentar(tentativa, e.getStatusCode().value())) {
+                    log.warn("Falha ao enviar notificação push FCM: status={}", e.getStatusCode().value());
+                    return true;
+                }
+            } catch (RestClientException e) {
+                if (!deveRetentar(tentativa, null)) {
+                    log.warn("Falha ao enviar notificação push FCM: {}", e.getClass().getSimpleName());
+                    return true;
+                }
+            } catch (RuntimeException e) {
+                log.warn("Falha ao enviar notificação push FCM: {}", e.getClass().getSimpleName());
+                return true;
             }
-            log.warn("Falha ao enviar notificação push FCM: status={}", e.getStatusCode().value());
-            return true;
-        } catch (RuntimeException e) {
-            log.warn("Falha ao enviar notificação push FCM: {}", e.getClass().getSimpleName());
-            return true;
+            aguardar(tentativa);
+        }
+    }
+
+    private boolean deveRetentar(int tentativa, Integer status) {
+        if (tentativa >= maxTentativas) {
+            return false;
+        }
+        return status == null || status == 408 || status == 429 || status >= 500;
+    }
+
+    private void aguardar(int tentativa) {
+        long base = backoffInicial.toMillis();
+        if (base == 0) {
+            return;
+        }
+        long teto = backoffMaximo.toMillis();
+        long fator = 1L << Math.min(tentativa - 1, 16);
+        long espera = base > teto / fator ? teto : base * fator;
+        try {
+            Thread.sleep(espera);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
     }
 
