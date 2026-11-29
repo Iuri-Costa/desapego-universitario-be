@@ -16,11 +16,11 @@ RUN chown -R app:app /app
 USER 10001:10001
 
 ENV SPRING_PROFILES_ACTIVE=prod \
-    PORT=8080 \
     STORAGE_LOCAL_DIR=/tmp/desapego-uploads
-EXPOSE 8080
+EXPOSE 10000
 
+# Render injeta PORT (padrão 10000); não fixar a porta na imagem para não conflitar com o port scan.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=45s --retries=3 \
-    CMD curl --fail --silent --show-error http://localhost:8080/healthz || exit 1
+    CMD curl --fail --silent --show-error "http://localhost:${PORT:-10000}/healthz" || exit 1
 
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

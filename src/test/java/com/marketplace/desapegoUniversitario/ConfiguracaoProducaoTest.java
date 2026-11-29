@@ -97,4 +97,14 @@ class ConfiguracaoProducaoTest {
         assertTrue(jobDocker.contains("type=sha,format=short"),
                 "a imagem deve ser rastreável pelo SHA do commit");
     }
+
+    @Test
+    void imagemNaoDeveFixarPortaNemHealthcheck() throws IOException {
+        String dockerfile = Files.readString(Path.of("Dockerfile"));
+
+        assertFalse(dockerfile.contains("ENV PORT="),
+                "a imagem não pode fixar PORT: o Render injeta a porta esperada");
+        assertTrue(dockerfile.contains("${PORT:-10000}"),
+                "o healthcheck deve seguir a porta injetada pelo Render");
+    }
 }
