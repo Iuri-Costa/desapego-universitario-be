@@ -107,4 +107,15 @@ class ConfiguracaoProducaoTest {
         assertTrue(dockerfile.contains("${PORT:-10000}"),
                 "o healthcheck deve seguir a porta injetada pelo Render");
     }
+
+    @Test
+    void perfilProdDeveAssumirPortaDoRenderEBindEmTodasInterfaces() throws IOException {
+        String prod = Files.readString(PROD);
+        String principal = Files.readString(Path.of("src/main/resources/application.properties"));
+
+        assertTrue(prod.contains("server.port=${PORT:10000}"),
+                "o perfil prod deve usar a porta padrão do Render quando PORT não for injetada");
+        assertTrue(principal.contains("server.address=${SERVER_ADDRESS:0.0.0.0}"),
+                "o servidor deve escutar em todas as interfaces, como exige o Render");
+    }
 }
