@@ -1,12 +1,15 @@
 package com.marketplace.desapegoUniversitario.controller;
 
+import com.marketplace.desapegoUniversitario.domain.AcaoAuditoriaAdmin;
 import com.marketplace.desapegoUniversitario.domain.StatusDenuncia;
 import com.marketplace.desapegoUniversitario.dto.AnuncioResponseDTO;
+import com.marketplace.desapegoUniversitario.dto.AuditoriaAdminResponseDTO;
 import com.marketplace.desapegoUniversitario.dto.DenunciaResponseDTO;
 import com.marketplace.desapegoUniversitario.dto.ModeracaoDTO;
 import com.marketplace.desapegoUniversitario.dto.PaginadoDTO;
 import com.marketplace.desapegoUniversitario.dto.ResolucaoDenunciaDTO;
 import com.marketplace.desapegoUniversitario.service.AnuncioService;
+import com.marketplace.desapegoUniversitario.service.AuditoriaAdminService;
 import com.marketplace.desapegoUniversitario.service.DenunciaService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -32,10 +35,14 @@ public class AdminController {
 
     private final AnuncioService anuncioService;
     private final DenunciaService denunciaService;
+    private final AuditoriaAdminService auditoriaAdminService;
 
-    public AdminController(AnuncioService anuncioService, DenunciaService denunciaService) {
+    public AdminController(AnuncioService anuncioService,
+                           DenunciaService denunciaService,
+                           AuditoriaAdminService auditoriaAdminService) {
         this.anuncioService = anuncioService;
         this.denunciaService = denunciaService;
+        this.auditoriaAdminService = auditoriaAdminService;
     }
 
     @PatchMapping("/api/v1/admin/anuncios/{id}/moderacao")
@@ -62,5 +69,13 @@ public class AdminController {
                                         @Valid @RequestBody ResolucaoDenunciaDTO dto,
                                         Authentication authentication) {
         return denunciaService.resolver(id, dto, authentication.getName());
+    }
+
+    @GetMapping("/api/v1/admin/auditorias")
+    public PaginadoDTO<AuditoriaAdminResponseDTO> listarAuditorias(
+            @RequestParam(required = false) AcaoAuditoriaAdmin acao,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return auditoriaAdminService.listar(acao, page, size);
     }
 }
