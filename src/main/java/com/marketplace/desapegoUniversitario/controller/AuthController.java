@@ -1,5 +1,6 @@
 package com.marketplace.desapegoUniversitario.controller;
 
+import com.marketplace.desapegoUniversitario.dto.GoogleLoginDTO;
 import com.marketplace.desapegoUniversitario.dto.LoginDTO;
 import com.marketplace.desapegoUniversitario.dto.RefreshRequestDTO;
 import com.marketplace.desapegoUniversitario.dto.TokenResponseDTO;
@@ -46,6 +47,21 @@ public class AuthController {
     })
     public TokenResponseDTO login(@Valid @RequestBody LoginDTO dto) {
         return autenticacaoService.login(dto);
+    }
+
+    @PostMapping("/google")
+    @Operation(summary = "Entra com a conta do Google",
+            description = "Valida o ID token do Google e emite tokens próprios; cria a conta institucional na primeira vez.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Tokens emitidos",
+                    content = @Content(schema = @Schema(implementation = TokenResponseDTO.class))),
+            @ApiResponse(responseCode = "400", description = "Domínio institucional não aceito ou requisição inválida",
+                    content = @Content(schema = @Schema(implementation = ErroResponse.class))),
+            @ApiResponse(responseCode = "401", description = "ID token do Google inválido",
+                    content = @Content(schema = @Schema(implementation = ErroResponse.class)))
+    })
+    public TokenResponseDTO google(@Valid @RequestBody GoogleLoginDTO dto) {
+        return autenticacaoService.loginGoogle(dto);
     }
 
     @PostMapping("/refresh")
