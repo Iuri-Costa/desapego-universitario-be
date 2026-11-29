@@ -371,6 +371,7 @@ A maioria das variáveis está em [`.env.example`](.env.example); as demais têm
 | `JDBC_TIME_ZONE` | `UTC` | Time zone JDBC |
 | `JWT_SECRET` | vazio | Segredo HS256 (obrigatório em produção, mínimo 32 bytes) |
 | `JWT_ACCESS_TOKEN_TTL`, `JWT_REFRESH_TOKEN_TTL` | `PT15M`, `P7D` | Validade dos tokens |
+| `GOOGLE_CLIENT_IDS` (ou `GOOGLE_CLIENT_ID`) | vazio | Client IDs OAuth aceitos no `POST /api/v1/auth/google`; vazio desabilita o login com Google |
 | `EMAIL_DOMINIOS_INSTITUCIONAIS` | `edu.br,edu,ac.br` | Domínios aceitos no cadastro |
 | `RATE_LIMIT_LOGIN`, `RATE_LIMIT_CADASTRO`, `RATE_LIMIT_JANELA` | `5`, `3`, `PT1M` | Limites por IP e por e-mail |
 | `RESERVA_TTL` | `PT24H` | TTL da reserva ativa antes da expiração automática |

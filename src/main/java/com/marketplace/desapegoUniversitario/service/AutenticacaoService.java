@@ -1,10 +1,14 @@
 package com.marketplace.desapegoUniversitario.service;
 
+import com.marketplace.desapegoUniversitario.config.DominiosInstitucionais;
 import com.marketplace.desapegoUniversitario.domain.RefreshToken;
+import com.marketplace.desapegoUniversitario.domain.Role;
 import com.marketplace.desapegoUniversitario.domain.Usuario;
+import com.marketplace.desapegoUniversitario.dto.GoogleLoginDTO;
 import com.marketplace.desapegoUniversitario.dto.LoginDTO;
 import com.marketplace.desapegoUniversitario.dto.TokenResponseDTO;
 import com.marketplace.desapegoUniversitario.exception.CredenciaisInvalidasException;
+import com.marketplace.desapegoUniversitario.exception.DominioInstitucionalInvalidoException;
 import com.marketplace.desapegoUniversitario.exception.TokenInvalidoException;
 import com.marketplace.desapegoUniversitario.repository.RefreshTokenRepository;
 import com.marketplace.desapegoUniversitario.repository.UsuarioRepository;
@@ -15,6 +19,7 @@ import io.jsonwebtoken.JwtException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,17 +37,26 @@ public class AutenticacaoService {
     private final RefreshTokenRepository refreshTokenRepository;
     private final JwtService jwtService;
     private final LimitadorRequisicoes limitador;
+    private final GoogleIdTokenService googleIdTokenService;
+    private final PasswordEncoder passwordEncoder;
+    private final DominiosInstitucionais dominiosInstitucionais;
 
     public AutenticacaoService(AuthenticationManager authenticationManager,
                                UsuarioRepository usuarioRepository,
                                RefreshTokenRepository refreshTokenRepository,
                                JwtService jwtService,
-                               LimitadorRequisicoes limitador) {
+                               LimitadorRequisicoes limitador,
+                               GoogleIdTokenService googleIdTokenService,
+                               PasswordEncoder passwordEncoder,
+                               DominiosInstitucionais dominiosInstitucionais) {
         this.authenticationManager = authenticationManager;
         this.usuarioRepository = usuarioRepository;
         this.refreshTokenRepository = refreshTokenRepository;
         this.jwtService = jwtService;
         this.limitador = limitador;
+        this.googleIdTokenService = googleIdTokenService;
+        this.passwordEncoder = passwordEncoder;
+        this.dominiosInstitucionais = dominiosInstitucionais;
     }
 
     @Transactional
@@ -60,6 +74,38 @@ public class AutenticacaoService {
                 .filter(Usuario::isEmailVerificado)
                 .orElseThrow(() -> new CredenciaisInvalidasException("E-mail ou senha inválidos"));
         return emitirTokens(usuario);
+    }
+
+    /** Login com Google: cria o usuário institucional na primeira vez e devolve os tokens da API. */
+    @Transactional
+    public TokenResponseDTO loginGoogle(GoogleLoginDTO dto) {
+        GoogleIdTokenService.PerfilGoogle perfil = googleIdTokenService.verificar(dto.idToken());
+        String email = UsuarioService.normalizar(perfil.email());
+        limitador.verificarEmail(LimitadorRequisicoes.Tipo.LOGIN, email);
+
+        Usuario usuario = usuarioRepository.findByEmail(email).orElseGet(() -> criarUsuarioGoogle(email, perfil.nome()));
+        if (!usuario.isEmailVerificado()) {
+            usuario.setEmailVerificado(true);
+            usuarioRepository.save(usuario);
+        }
+        return emitirTokens(usuario);
+    }
+
+    private Usuario criarUsuarioGoogle(String email, String nome) {
+        if (!dominiosInstitucionais.aceito(email)) {
+            throw new DominioInstitucionalInvalidoException(
+                    "Somente e-mails de domínio institucional são aceitos no cadastro");
+        }
+        Usuario usuario = new Usuario();
+        usuario.setNome(nome);
+        usuario.setEmail(email);
+        // Conta criada por OAuth não tem senha local reversível; o valor é apenas um placeholder.
+        usuario.setSenha(passwordEncoder.encode(UUID.randomUUID().toString()));
+        usuario.setRole(Role.USUARIO);
+        usuario.setEmailVerificado(true);
+        usuario.setCriadoEm(Instant.now());
+        usuario.setTokenVersion(0);
+        return usuarioRepository.save(usuario);
     }
 
     @Transactional(noRollbackFor = TokenInvalidoException.class)
