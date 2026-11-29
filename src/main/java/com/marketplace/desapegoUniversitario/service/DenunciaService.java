@@ -1,5 +1,6 @@
 package com.marketplace.desapegoUniversitario.service;
 
+import com.marketplace.desapegoUniversitario.domain.AcaoAuditoriaAdmin;
 import com.marketplace.desapegoUniversitario.domain.Anuncio;
 import com.marketplace.desapegoUniversitario.domain.Denuncia;
 import com.marketplace.desapegoUniversitario.domain.StatusDenuncia;
@@ -32,17 +33,20 @@ public class DenunciaService {
     private final UsuarioRepository usuarioRepository;
     private final AnuncioService anuncioService;
     private final NotificacaoService notificacaoService;
+    private final AuditoriaAdminService auditoriaAdminService;
 
     public DenunciaService(DenunciaRepository denunciaRepository,
                            AnuncioRepository anuncioRepository,
                            UsuarioRepository usuarioRepository,
                            AnuncioService anuncioService,
-                           NotificacaoService notificacaoService) {
+                           NotificacaoService notificacaoService,
+                           AuditoriaAdminService auditoriaAdminService) {
         this.denunciaRepository = denunciaRepository;
         this.anuncioRepository = anuncioRepository;
         this.usuarioRepository = usuarioRepository;
         this.anuncioService = anuncioService;
         this.notificacaoService = notificacaoService;
+        this.auditoriaAdminService = auditoriaAdminService;
     }
 
     @Transactional
@@ -104,10 +108,17 @@ public class DenunciaService {
         if (dto.deveRemoverAnuncio()) {
             anuncioService.removerPorModeracao(denuncia.getAnuncio().getId());
         }
+        Usuario resolvedor = buscarUsuario(emailUsuario);
         denuncia.setStatus(dto.status());
         denuncia.setResolvidaEm(Instant.now());
-        denuncia.setResolvidaPor(buscarUsuario(emailUsuario));
+        denuncia.setResolvidaPor(resolvedor);
         DenunciaResponseDTO resposta = paraResponse(denunciaRepository.save(denuncia));
+        auditoriaAdminService.registrar(
+                AcaoAuditoriaAdmin.RESOLUCAO_DENUNCIA,
+                resolvedor,
+                "DENUNCIA",
+                denuncia.getId(),
+                "status=" + dto.status() + ", removerAnuncio=" + dto.deveRemoverAnuncio());
         notificacaoService.notificar(denuncia.getDenunciante().getId(), "Denúncia analisada",
                 "Sua denúncia foi analisada: " + dto.status(), "DENUNCIA", denuncia.getAnuncio().getId());
         return resposta;
