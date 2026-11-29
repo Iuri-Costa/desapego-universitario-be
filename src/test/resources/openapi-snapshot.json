@@ -1,0 +1,5623 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "title" : "Desapego Universitário API",
+    "description" : "API REST do marketplace universitário. Todos os identificadores são UUID,\ndatas em ISO 8601 UTC, paginação com `page`/`size`/`sort` e erros no formato\n`ErroResponse`. Use `POST /api/v1/auth/login` para obter o access token e\n`POST /api/v1/auth/refresh` para renová-lo. Política de versionamento e\ndepreciação: `docs/VERSIONAMENTO.md`.\n",
+    "version" : "v1"
+  },
+  "servers" : [ {
+    "url" : "/",
+    "description" : "Servidor atual"
+  } ],
+  "security" : [ {
+    "bearerAuth" : [ ]
+  } ],
+  "tags" : [ {
+    "name" : "Mensagens",
+    "description" : "Conversas por anúncio entre comprador e vendedor"
+  }, {
+    "name" : "Anúncios",
+    "description" : "CRUD, busca paginada e imagens dos anúncios"
+  }, {
+    "name" : "Autenticação",
+    "description" : "Login, renovação e logout de access tokens JWT"
+  }, {
+    "name" : "Notificações",
+    "description" : "Histórico de notificações e dispositivos FCM"
+  }, {
+    "name" : "Favoritos",
+    "description" : "Favoritos do usuário autenticado"
+  }, {
+    "name" : "Health",
+    "description" : "Health check leve para inicialização e orquestradores"
+  }, {
+    "name" : "Perfil",
+    "description" : "Dados do usuário autenticado e histórico"
+  }, {
+    "name" : "Denúncias",
+    "description" : "Registro e acompanhamento de denúncias"
+  }, {
+    "name" : "Negociações",
+    "description" : "Reserva, conclusão e avaliação de anúncios"
+  }, {
+    "name" : "Usuários",
+    "description" : "Cadastro, login legado, verificação e recuperação de senha"
+  }, {
+    "name" : "Administração",
+    "description" : "Moderação de anúncios e denúncias (somente ADMIN)"
+  } ],
+  "paths" : {
+    "/api/v1/anuncios/{id}" : {
+      "get" : {
+        "tags" : [ "Anúncios" ],
+        "operationId" : "buscarPorId",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnuncioResponseDTO"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Anúncios" ],
+        "operationId" : "atualizar",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AnuncioRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnuncioResponseDTO"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Anúncios" ],
+        "operationId" : "deletarPorId",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "Anúncios" ],
+        "operationId" : "atualizarParcial",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AnuncioPatchDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnuncioResponseDTO"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/usuarios/verificar-email" : {
+      "post" : {
+        "tags" : [ "Usuários" ],
+        "operationId" : "verificarEmail",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TokenEmailDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/usuarios/reenviar-verificacao" : {
+      "post" : {
+        "tags" : [ "Usuários" ],
+        "operationId" : "reenviarVerificacao",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecuperarSenhaDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/usuarios/redefinir-senha" : {
+      "post" : {
+        "tags" : [ "Usuários" ],
+        "operationId" : "redefinirSenha",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RedefinirSenhaDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/usuarios/recuperar-senha" : {
+      "post" : {
+        "tags" : [ "Usuários" ],
+        "operationId" : "recuperarSenha",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecuperarSenhaDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/usuarios/login" : {
+      "post" : {
+        "tags" : [ "Usuários" ],
+        "summary" : "Login legado — use POST /api/v1/auth/login",
+        "description" : "Alias deprecated de /auth/login; emite o mesmo par access/refresh token.",
+        "operationId" : "login",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TokenResponseDTO"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : true
+      }
+    },
+    "/api/v1/usuarios/cadastro" : {
+      "post" : {
+        "tags" : [ "Usuários" ],
+        "operationId" : "cadastrar",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CadastroDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MensagemDTO"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notificacoes/dispositivo" : {
+      "post" : {
+        "tags" : [ "Notificações" ],
+        "operationId" : "registrarDispositivo",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DispositivoFCMRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created"
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Notificações" ],
+        "operationId" : "removerDispositivo",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DispositivoFCMRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/refresh" : {
+      "post" : {
+        "tags" : [ "Autenticação" ],
+        "summary" : "Renova o access token",
+        "description" : "Usa o refresh token uma vez; a rotação revoga o token anterior.",
+        "operationId" : "refresh",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefreshRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Novos tokens emitidos",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TokenResponseDTO"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Refresh token inválido ou reutilizado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout" : {
+      "post" : {
+        "tags" : [ "Autenticação" ],
+        "summary" : "Revoga a família de refresh tokens do usuário",
+        "operationId" : "logout",
+        "responses" : {
+          "204" : {
+            "description" : "Logout realizado"
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login" : {
+      "post" : {
+        "tags" : [ "Autenticação" ],
+        "summary" : "Autentica e emite tokens",
+        "description" : "Retorna access token (15 min) e refresh token (7 dias).",
+        "operationId" : "login_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Tokens emitidos",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TokenResponseDTO"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Credenciais inválidas",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de tentativas excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/anuncios" : {
+      "get" : {
+        "tags" : [ "Anúncios" ],
+        "summary" : "Busca anúncios com filtros combináveis",
+        "description" : "Parâmetros: q, categoria, tipo, precoMin, precoMax, condicao, campus, status, page (base 0), size (1-100) e sort (ex.: `preco,asc;criadoEm,desc`).",
+        "operationId" : "buscar",
+        "parameters" : [ {
+          "name" : "q",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "categoria",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "LIVROS", "ELETRONICOS", "ENGENHARIA", "COMPUTACAO", "MOVEIS", "VESTUARIO", "PAPELARIA", "OUTROS" ]
+          }
+        }, {
+          "name" : "tipo",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "VENDA", "DOACAO" ]
+          }
+        }, {
+          "name" : "precoMin",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "number"
+          }
+        }, {
+          "name" : "precoMax",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "number"
+          }
+        }, {
+          "name" : "condicao",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "NOVO", "SEMINOVO", "USADO" ]
+          }
+        }, {
+          "name" : "campus",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "status",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "ATIVO", "RESERVADO", "VENDIDO", "DOADO", "REMOVIDO" ]
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        }, {
+          "name" : "sort",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "criadoEm,desc"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaginadoDTOAnuncioResponseDTO"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Anúncios" ],
+        "summary" : "Cria um anúncio",
+        "description" : "Requer autenticação. IDs são UUID e status inicial é ATIVO.",
+        "operationId" : "criar",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AnuncioRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnuncioResponseDTO"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/anuncios/{id}/reserva" : {
+      "get" : {
+        "tags" : [ "Negociações" ],
+        "operationId" : "consultarReserva",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReservaResponseDTO"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Negociações" ],
+        "operationId" : "reservar",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnuncioResponseDTO"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Negociações" ],
+        "operationId" : "cancelarReserva",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnuncioResponseDTO"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/anuncios/{id}/mensagens" : {
+      "get" : {
+        "tags" : [ "Mensagens" ],
+        "operationId" : "listar",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "compradorId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MensagemResponseDTO"
+                  }
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Mensagens" ],
+        "operationId" : "enviar",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MensagemRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MensagemResponseDTO"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/anuncios/{id}/imagens" : {
+      "get" : {
+        "tags" : [ "Anúncios" ],
+        "operationId" : "listarImagens",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ImagemResponseDTO"
+                  }
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Anúncios" ],
+        "summary" : "Envia imagens (multipart/form-data)",
+        "description" : "Campo `imagens`, até 5 arquivos de 2MB. Tipos aceitos: JPEG, PNG e WebP.",
+        "operationId" : "adicionarImagens",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "imagens" : {
+                    "type" : "array",
+                    "items" : {
+                      "type" : "string",
+                      "format" : "binary"
+                    }
+                  }
+                },
+                "required" : [ "imagens" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ImagemResponseDTO"
+                  }
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/anuncios/{id}/favoritos" : {
+      "post" : {
+        "tags" : [ "Favoritos" ],
+        "operationId" : "adicionar",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FavoritoResponseDTO"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Favoritos" ],
+        "operationId" : "remover",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/anuncios/{id}/denuncias" : {
+      "post" : {
+        "tags" : [ "Denúncias" ],
+        "operationId" : "criar_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DenunciaRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DenunciaResponseDTO"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/anuncios/{id}/conclusao" : {
+      "post" : {
+        "tags" : [ "Negociações" ],
+        "operationId" : "concluir",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnuncioResponseDTO"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/anuncios/{id}/avaliacoes" : {
+      "post" : {
+        "tags" : [ "Negociações" ],
+        "operationId" : "avaliar",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AvaliacaoRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AvaliacaoResponseDTO"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/denuncias/{id}/resolucao" : {
+      "post" : {
+        "tags" : [ "Administração" ],
+        "operationId" : "resolver",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ResolucaoDenunciaDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DenunciaResponseDTO"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/usuarios/me" : {
+      "get" : {
+        "tags" : [ "Perfil" ],
+        "operationId" : "buscar_1",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PerfilResponseDTO"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "Perfil" ],
+        "operationId" : "atualizar_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AtualizarPerfilDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PerfilResponseDTO"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notificacoes/{id}/lida" : {
+      "patch" : {
+        "tags" : [ "Notificações" ],
+        "operationId" : "marcarComoLida",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NotificacaoResponseDTO"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mensagens/{id}/lida" : {
+      "patch" : {
+        "tags" : [ "Mensagens" ],
+        "operationId" : "marcarComoLida_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MensagemResponseDTO"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/anuncios/{id}/imagens/{imagemId}/capa" : {
+      "patch" : {
+        "tags" : [ "Anúncios" ],
+        "summary" : "Define a imagem de capa do anúncio",
+        "description" : "Somente o dono pode escolher a capa; uma única imagem fica com capa=true.",
+        "operationId" : "definirCapa",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "imagemId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ImagemResponseDTO"
+                  }
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/anuncios/{id}/moderacao" : {
+      "patch" : {
+        "tags" : [ "Administração" ],
+        "operationId" : "moderar",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ModeracaoDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnuncioResponseDTO"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/healthz" : {
+      "get" : {
+        "tags" : [ "Health" ],
+        "summary" : "Health check leve",
+        "description" : "Responde 200 sem consultar dependências externas",
+        "operationId" : "healthz",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/usuarios/{id}/avaliacoes" : {
+      "get" : {
+        "tags" : [ "Negociações" ],
+        "operationId" : "listarAvaliacoes",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AvaliacoesResponseDTO"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/usuarios/me/reservas" : {
+      "get" : {
+        "tags" : [ "Negociações" ],
+        "operationId" : "listarReservas",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaginadoDTOReservaResponseDTO"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/usuarios/me/favoritos" : {
+      "get" : {
+        "tags" : [ "Favoritos" ],
+        "operationId" : "listar_1",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaginadoDTOAnuncioResponseDTO"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/usuarios/me/denuncias" : {
+      "get" : {
+        "tags" : [ "Denúncias" ],
+        "operationId" : "listarMinhas",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaginadoDTODenunciaResponseDTO"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/usuarios/me/denuncias/{id}" : {
+      "get" : {
+        "tags" : [ "Denúncias" ],
+        "operationId" : "buscarMinha",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DenunciaResponseDTO"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mensagens/conversas" : {
+      "get" : {
+        "tags" : [ "Mensagens" ],
+        "operationId" : "listarConversas",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ConversaResponseDTO"
+                  }
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/usuarios/me/conversas" : {
+      "get" : {
+        "tags" : [ "Mensagens" ],
+        "operationId" : "listarConversas_1",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ConversaResponseDTO"
+                  }
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/usuarios/me/anuncios" : {
+      "get" : {
+        "tags" : [ "Perfil" ],
+        "operationId" : "historico",
+        "parameters" : [ {
+          "name" : "status",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "ATIVO", "RESERVADO", "VENDIDO", "DOADO", "REMOVIDO" ]
+          }
+        }, {
+          "name" : "incluirRemovidos",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaginadoDTOAnuncioResponseDTO"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notificacoes" : {
+      "get" : {
+        "tags" : [ "Notificações" ],
+        "operationId" : "listar_2",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaginadoDTONotificacaoResponseDTO"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notificacoes/nao-lidas" : {
+      "get" : {
+        "tags" : [ "Notificações" ],
+        "operationId" : "contarNaoLidas",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "integer",
+                    "format" : "int64"
+                  }
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/anuncios/categoria/{categoria}" : {
+      "get" : {
+        "tags" : [ "Anúncios" ],
+        "operationId" : "listarPorCategoria",
+        "parameters" : [ {
+          "name" : "categoria",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "LIVROS", "ELETRONICOS", "ENGENHARIA", "COMPUTACAO", "MOVEIS", "VESTUARIO", "PAPELARIA", "OUTROS" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AnuncioResponseDTO"
+                  }
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/denuncias" : {
+      "get" : {
+        "tags" : [ "Administração" ],
+        "operationId" : "listarDenuncias",
+        "parameters" : [ {
+          "name" : "status",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "PENDENTE", "RESOLVIDA", "REJEITADA" ]
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaginadoDTODenunciaResponseDTO"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/anuncios/{id}/imagens/{imagemId}" : {
+      "delete" : {
+        "tags" : [ "Anúncios" ],
+        "operationId" : "removerImagem",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "imagemId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/anuncios/{id}" : {
+      "delete" : {
+        "tags" : [ "Administração" ],
+        "operationId" : "remover_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          },
+          "409" : {
+            "description" : "Conflito de estado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Limite de requisições excedido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Requisição inválida (validação)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Não autenticado ou token inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Sem permissão para a operação",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Recurso não encontrado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErroResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "AnuncioRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "titulo" : {
+            "type" : "string",
+            "example" : "Calculadora científica",
+            "maxLength" : 150,
+            "minLength" : 0
+          },
+          "preco" : {
+            "type" : "number",
+            "example" : 80.0,
+            "minimum" : 0.0
+          },
+          "descricao" : {
+            "type" : "string",
+            "maxLength" : 5000,
+            "minLength" : 0
+          },
+          "imagem" : {
+            "type" : "string"
+          },
+          "categoria" : {
+            "type" : "string",
+            "enum" : [ "LIVROS", "ELETRONICOS", "ENGENHARIA", "COMPUTACAO", "MOVEIS", "VESTUARIO", "PAPELARIA", "OUTROS" ]
+          },
+          "contato" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "tipo" : {
+            "type" : "string",
+            "enum" : [ "VENDA", "DOACAO" ]
+          },
+          "condicao" : {
+            "type" : "string",
+            "enum" : [ "NOVO", "SEMINOVO", "USADO" ]
+          },
+          "campus" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "localRetirada" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "categoria", "preco", "titulo" ]
+      },
+      "AnuncioResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "titulo" : {
+            "type" : "string"
+          },
+          "preco" : {
+            "type" : "number"
+          },
+          "descricao" : {
+            "type" : "string"
+          },
+          "imagem" : {
+            "type" : "string"
+          },
+          "categoria" : {
+            "type" : "string",
+            "enum" : [ "LIVROS", "ELETRONICOS", "ENGENHARIA", "COMPUTACAO", "MOVEIS", "VESTUARIO", "PAPELARIA", "OUTROS" ]
+          },
+          "contato" : {
+            "type" : "string"
+          },
+          "moderado" : {
+            "type" : "boolean"
+          },
+          "tipo" : {
+            "type" : "string",
+            "enum" : [ "VENDA", "DOACAO" ]
+          },
+          "condicao" : {
+            "type" : "string",
+            "enum" : [ "NOVO", "SEMINOVO", "USADO" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "ATIVO", "RESERVADO", "VENDIDO", "DOADO", "REMOVIDO" ]
+          },
+          "campus" : {
+            "type" : "string"
+          },
+          "localRetirada" : {
+            "type" : "string"
+          },
+          "criadoEm" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "atualizadoEm" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "imagens" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ImagemResponseDTO"
+            }
+          }
+        }
+      },
+      "ImagemResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "url" : {
+            "type" : "string"
+          },
+          "ordem" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "capa" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "TokenEmailDTO" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "token" ]
+      },
+      "RecuperarSenhaDTO" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "email" ]
+      },
+      "RedefinirSenhaDTO" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "novaSenha" : {
+            "type" : "string",
+            "maxLength" : 72,
+            "minLength" : 8
+          }
+        },
+        "required" : [ "novaSenha", "token" ]
+      },
+      "LoginDTO" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "example" : "aluno@universidade.edu.br",
+            "minLength" : 1
+          },
+          "senha" : {
+            "type" : "string",
+            "example" : "Senha@12345",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "email", "senha" ]
+      },
+      "TokenResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "accessToken" : {
+            "type" : "string",
+            "description" : "Token de acesso JWT (Bearer), válido por 15 minutos",
+            "example" : "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJhbHVub0B1bml2ZXJzaWRhZGUuZWR1LmJyIn0.exemplo"
+          },
+          "refreshToken" : {
+            "type" : "string",
+            "description" : "Token de renovação, válido por 7 dias e de uso único",
+            "example" : "eyJhbGciOiJIUzM4NCJ9.eyJ0aXBvIjoicmVmcmVzaCJ9.exemplo"
+          },
+          "tipo" : {
+            "type" : "string",
+            "description" : "Tipo do token",
+            "example" : "Bearer"
+          },
+          "expiresIn" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Validade do access token em segundos",
+            "example" : 900
+          }
+        }
+      },
+      "CadastroDTO" : {
+        "type" : "object",
+        "properties" : {
+          "nome" : {
+            "type" : "string",
+            "example" : "Maria Almeida",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "example" : "maria@universidade.edu.br",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "senha" : {
+            "type" : "string",
+            "example" : "Senha@12345",
+            "maxLength" : 72,
+            "minLength" : 8
+          }
+        },
+        "required" : [ "email", "nome", "senha" ]
+      },
+      "MensagemDTO" : {
+        "type" : "object",
+        "properties" : {
+          "mensagem" : {
+            "type" : "string"
+          }
+        }
+      },
+      "DispositivoFCMRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "maxLength" : 512,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "token" ]
+      },
+      "RefreshRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "refreshToken" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "refreshToken" ]
+      },
+      "ErroCampo" : {
+        "type" : "object",
+        "properties" : {
+          "campo" : {
+            "type" : "string"
+          },
+          "mensagem" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ErroResponse" : {
+        "type" : "object",
+        "properties" : {
+          "timestamp" : {
+            "type" : "string",
+            "format" : "date-time",
+            "example" : "2026-11-22T16:00:00Z"
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 400
+          },
+          "codigo" : {
+            "type" : "string",
+            "description" : "Código estável para o cliente tratar o erro",
+            "example" : "VALIDACAO"
+          },
+          "mensagem" : {
+            "type" : "string",
+            "example" : "Erro de validação"
+          },
+          "caminho" : {
+            "type" : "string",
+            "example" : "/api/v1/anuncios"
+          },
+          "correlationId" : {
+            "type" : "string",
+            "description" : "Identificador de correlação da requisição",
+            "example" : "9f1c2f7e-6b0a-4f2e-9c66-3a1f0e2d4b11"
+          },
+          "erros" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ErroCampo"
+            }
+          }
+        }
+      },
+      "MensagemRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "destinatarioId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "conteudo" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "conteudo" ]
+      },
+      "MensagemResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "anuncioId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "remetenteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "remetenteNome" : {
+            "type" : "string"
+          },
+          "destinatarioId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "conteudo" : {
+            "type" : "string"
+          },
+          "criadoEm" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "lidaEm" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "FavoritoResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "anuncioId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "favorito" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "DenunciaRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "motivo" : {
+            "type" : "string",
+            "enum" : [ "FRAUDE", "SPAM", "PRODUTO_PROIBIDO", "DUPLICADO", "OFENSA", "OUTROS" ]
+          },
+          "descricao" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "motivo" ]
+      },
+      "DenunciaResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "anuncioId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "denuncianteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "motivo" : {
+            "type" : "string",
+            "enum" : [ "FRAUDE", "SPAM", "PRODUTO_PROIBIDO", "DUPLICADO", "OFENSA", "OUTROS" ]
+          },
+          "descricao" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "resolvidaEm" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "criadoEm" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "AvaliacaoRequestDTO" : {
+        "type" : "object",
+        "properties" : {
+          "nota" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 5,
+            "minimum" : 1
+          },
+          "comentario" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "nota" ]
+      },
+      "AvaliacaoResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "anuncioId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "vendedorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "avaliadorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nota" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "comentario" : {
+            "type" : "string"
+          },
+          "criadoEm" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "ResolucaoDenunciaDTO" : {
+        "type" : "object",
+        "properties" : {
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDENTE", "RESOLVIDA", "REJEITADA" ]
+          },
+          "removerAnuncio" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "status" ]
+      },
+      "AtualizarPerfilDTO" : {
+        "type" : "object",
+        "properties" : {
+          "nome" : {
+            "type" : "string"
+          },
+          "contato" : {
+            "type" : "string"
+          },
+          "avatar" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PerfilResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string"
+          },
+          "emailVerificado" : {
+            "type" : "boolean"
+          },
+          "criadoEm" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "totalAnuncios" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "anunciosAtivos" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "favoritos" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "contato" : {
+            "type" : "string"
+          },
+          "avatar" : {
+            "type" : "string"
+          }
+        }
+      },
+      "NotificacaoResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "titulo" : {
+            "type" : "string"
+          },
+          "mensagem" : {
+            "type" : "string"
+          },
+          "tipo" : {
+            "type" : "string"
+          },
+          "referenciaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "criadoEm" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "lidaEm" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "AnuncioPatchDTO" : {
+        "type" : "object",
+        "properties" : {
+          "titulo" : {
+            "type" : "string"
+          },
+          "preco" : {
+            "type" : "number"
+          },
+          "descricao" : {
+            "type" : "string"
+          },
+          "imagem" : {
+            "type" : "string"
+          },
+          "categoria" : {
+            "type" : "string",
+            "enum" : [ "LIVROS", "ELETRONICOS", "ENGENHARIA", "COMPUTACAO", "MOVEIS", "VESTUARIO", "PAPELARIA", "OUTROS" ]
+          },
+          "contato" : {
+            "type" : "string"
+          },
+          "tipo" : {
+            "type" : "string",
+            "enum" : [ "VENDA", "DOACAO" ]
+          },
+          "condicao" : {
+            "type" : "string",
+            "enum" : [ "NOVO", "SEMINOVO", "USADO" ]
+          },
+          "campus" : {
+            "type" : "string"
+          },
+          "localRetirada" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ModeracaoDTO" : {
+        "type" : "object",
+        "properties" : {
+          "moderado" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "moderado" ]
+      },
+      "AvaliacoesResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "media" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "avaliacoes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AvaliacaoResponseDTO"
+            }
+          }
+        }
+      },
+      "PaginadoDTOReservaResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "description" : "Itens da página atual",
+            "items" : {
+              "$ref" : "#/components/schemas/ReservaResponseDTO"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Índice da página (base 0)",
+            "example" : 0
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Tamanho da página",
+            "example" : 20
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Total de itens em todas as páginas",
+            "example" : 137
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Total de páginas",
+            "example" : 7
+          },
+          "first" : {
+            "type" : "boolean",
+            "description" : "Primeira página",
+            "example" : true
+          },
+          "last" : {
+            "type" : "boolean",
+            "description" : "Última página",
+            "example" : false
+          }
+        }
+      },
+      "ReservaResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Identificador da reserva"
+          },
+          "anuncioId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Anúncio reservado"
+          },
+          "anuncioTitulo" : {
+            "type" : "string",
+            "description" : "Título do anúncio"
+          },
+          "anuncioStatus" : {
+            "type" : "string",
+            "description" : "Status atual do anúncio",
+            "enum" : [ "ATIVO", "RESERVADO", "VENDIDO", "DOADO", "REMOVIDO" ]
+          },
+          "compradorId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Comprador da reserva"
+          },
+          "compradorNome" : {
+            "type" : "string",
+            "description" : "Nome do comprador"
+          },
+          "vendedorId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Vendedor do anúncio"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "Situação da reserva",
+            "enum" : [ "ATIVA", "CANCELADA", "CONCLUIDA", "EXPIRADA" ]
+          },
+          "criadoEm" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Quando a reserva foi criada"
+          },
+          "canceladaEm" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Quando a reserva foi cancelada"
+          },
+          "concluidaEm" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Quando a reserva foi concluída"
+          },
+          "expiradaEm" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Quando a reserva expirou"
+          }
+        }
+      },
+      "PaginadoDTOAnuncioResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "description" : "Itens da página atual",
+            "items" : {
+              "$ref" : "#/components/schemas/AnuncioResponseDTO"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Índice da página (base 0)",
+            "example" : 0
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Tamanho da página",
+            "example" : 20
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Total de itens em todas as páginas",
+            "example" : 137
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Total de páginas",
+            "example" : 7
+          },
+          "first" : {
+            "type" : "boolean",
+            "description" : "Primeira página",
+            "example" : true
+          },
+          "last" : {
+            "type" : "boolean",
+            "description" : "Última página",
+            "example" : false
+          }
+        }
+      },
+      "PaginadoDTODenunciaResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "description" : "Itens da página atual",
+            "items" : {
+              "$ref" : "#/components/schemas/DenunciaResponseDTO"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Índice da página (base 0)",
+            "example" : 0
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Tamanho da página",
+            "example" : 20
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Total de itens em todas as páginas",
+            "example" : 137
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Total de páginas",
+            "example" : 7
+          },
+          "first" : {
+            "type" : "boolean",
+            "description" : "Primeira página",
+            "example" : true
+          },
+          "last" : {
+            "type" : "boolean",
+            "description" : "Última página",
+            "example" : false
+          }
+        }
+      },
+      "ConversaResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "anuncioId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Anúncio da conversa"
+          },
+          "anuncioTitulo" : {
+            "type" : "string",
+            "description" : "Título do anúncio"
+          },
+          "anuncioStatus" : {
+            "type" : "string",
+            "description" : "Status atual do anúncio",
+            "enum" : [ "ATIVO", "RESERVADO", "VENDIDO", "DOADO", "REMOVIDO" ]
+          },
+          "compradorId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Comprador envolvido na reserva"
+          },
+          "vendedorId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Vendedor do anúncio"
+          },
+          "outroUsuarioId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Outro participante da conversa"
+          },
+          "outroUsuarioNome" : {
+            "type" : "string",
+            "description" : "Nome do outro participante"
+          },
+          "ultimaMensagem" : {
+            "type" : "string",
+            "description" : "Conteúdo da última mensagem"
+          },
+          "ultimaMensagemEm" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Data da última mensagem"
+          },
+          "mensagensNaoLidas" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Mensagens recebidas ainda não lidas"
+          }
+        }
+      },
+      "PaginadoDTONotificacaoResponseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "description" : "Itens da página atual",
+            "items" : {
+              "$ref" : "#/components/schemas/NotificacaoResponseDTO"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Índice da página (base 0)",
+            "example" : 0
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Tamanho da página",
+            "example" : 20
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Total de itens em todas as páginas",
+            "example" : 137
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Total de páginas",
+            "example" : 7
+          },
+          "first" : {
+            "type" : "boolean",
+            "description" : "Primeira página",
+            "example" : true
+          },
+          "last" : {
+            "type" : "boolean",
+            "description" : "Última página",
+            "example" : false
+          }
+        }
+      }
+    },
+    "securitySchemes" : {
+      "bearerAuth" : {
+        "type" : "http",
+        "description" : "Access token JWT. Envie como `Authorization: Bearer <accessToken>`.",
+        "scheme" : "bearer",
+        "bearerFormat" : "JWT"
+      }
+    }
+  }
+}
