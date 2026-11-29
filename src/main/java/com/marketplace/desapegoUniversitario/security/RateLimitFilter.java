@@ -28,6 +28,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private static final Map<String, LimitadorRequisicoes.Tipo> ROTAS = Map.of(
             "/api/v1/usuarios/login", LimitadorRequisicoes.Tipo.LOGIN,
             "/api/v1/auth/login", LimitadorRequisicoes.Tipo.LOGIN,
+            "/api/v1/auth/google", LimitadorRequisicoes.Tipo.LOGIN,
             "/api/v1/usuarios/cadastro", LimitadorRequisicoes.Tipo.CADASTRO);
 
     private static final Pattern IPV4 = Pattern.compile(
