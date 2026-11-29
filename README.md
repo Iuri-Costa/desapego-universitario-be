@@ -334,6 +334,11 @@ apontando para `localhost`.
 cold start. Para diagnóstico completo, use `/actuator/health`; para liveness,
 `/actuator/health/liveness`.
 
+A imagem não fixa `PORT`: o Render injeta a porta do serviço (padrão `10000`) e a aplicação
+escuta em `0.0.0.0` nessa porta. Se você definir `PORT` manualmente no painel, o healthcheck
+da imagem acompanha o mesmo valor. No Docker Compose, `PORT=8080` é definido explicitamente,
+mantendo a API local em `http://localhost:8080`.
+
 ### Testes
 
 ```bash
