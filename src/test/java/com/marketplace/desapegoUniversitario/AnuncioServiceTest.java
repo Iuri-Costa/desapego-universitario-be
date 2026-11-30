@@ -268,6 +268,18 @@ class AnuncioServiceTest {
     }
 
     @Test
+    void deveRejeitarContatoEmBrancoNaAtualizacaoParcial() {
+        when(anuncioRepository.findByIdAndRemovidoEmIsNull(anuncioId)).thenReturn(Optional.of(anuncio));
+        when(usuarioRepository.findByEmail(EMAIL)).thenReturn(Optional.of(anuncio.getUsuario()));
+        var parcial = new AnuncioPatchDTO(Optional.empty(), Optional.empty(),
+                Optional.empty(), Optional.empty(), Optional.empty(), Optional.of("   "),
+                Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
+
+        assertThrows(ParametroInvalidoException.class,
+                () -> service.atualizarParcial(anuncioId, parcial, EMAIL));
+    }
+
+    @Test
     void deveRejeitarEdicaoDeAnuncioNaoAtivo() {
         anuncio.setStatus(StatusAnuncio.RESERVADO);
         when(anuncioRepository.findByIdAndRemovidoEmIsNull(anuncioId)).thenReturn(Optional.of(anuncio));
