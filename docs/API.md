@@ -191,7 +191,7 @@ Envelope retornado por buscas paginadas:
 | PATCH | `/anuncios/{id}/imagens/{imagemId}/capa` | Bearer, dono | `curl -X PATCH "$BASE/anuncios/$ID/imagens/22222222-2222-2222-2222-222222222222/capa" -H "$AUTH"` | `200` lista ordenada, com uma única imagem `capa=true` |
 | DELETE | `/anuncios/{id}/imagens/{imagemId}` | Bearer, dono | `curl -X DELETE "$BASE/anuncios/$ID/imagens/22222222-2222-2222-2222-222222222222" -H "$AUTH"` | `204` |
 
-Defaults na criação: `tipo=VENDA`, `condicao=USADO`, `campus=PRINCIPAL`, `localRetirada="A combinar"`. `PUT` e `PATCH` só aceitam anúncios com `status=ATIVO`; reservado, vendido, doado ou removido retorna `409` (`codigo=CONFLITO`). Imagens aceitas: JPEG/PNG/WebP, até `STORAGE_MAX_IMAGENS` (padrão 5) por anúncio e `STORAGE_MAX_TAMANHO` (padrão 2MB) por arquivo; magic bytes são validados. A listagem é ordenada por `ordem` crescente (desempate `criadoEm`, `id`); a primeira imagem enviada vira capa, e `PATCH .../capa` troca a capa. Ao remover a capa, a próxima é promovida e a ordem é compactada. O campo legado `imagem` sempre espelha a URL da capa em leitura e gravação; valor enviado no payload é ignorado.
+`contato` é obrigatório na criação e, se enviado no `PATCH`, não pode ser branco. No app, ao menos uma foto também é exigida antes de publicar. Defaults na criação: `tipo=VENDA`, `condicao=USADO`, `campus=PRINCIPAL`, `localRetirada="A combinar"`. `PUT` e `PATCH` só aceitam anúncios com `status=ATIVO`; reservado, vendido, doado ou removido retorna `409` (`codigo=CONFLITO`). Imagens aceitas: JPEG/PNG/WebP, até `STORAGE_MAX_IMAGENS` (padrão 5) por anúncio e `STORAGE_MAX_TAMANHO` (padrão 2MB) por arquivo; magic bytes são validados. A listagem é ordenada por `ordem` crescente (desempate `criadoEm`, `id`); a primeira imagem enviada vira capa, e `PATCH .../capa` troca a capa. Ao remover a capa, a próxima é promovida e a ordem é compactada. O campo legado `imagem` sempre espelha a URL da capa em leitura e gravação; valor enviado no payload é ignorado.
 
 `AnuncioResponseDTO` (resumo):
 
@@ -226,49 +226,6 @@ Defaults na criação: `tipo=VENDA`, `condicao=USADO`, `campus=PRINCIPAL`, `loca
 
 Não é possível favoritar o próprio anúncio (`400`, `codigo=PARAMETRO_INVALIDO`). Favorito duplicado retorna `409`, `codigo=CONFLITO`. Não há endpoint para consultar o estado de um favorito específico.
 
-## Mensagens
-
-| Método | Rota | Auth | Exemplo | Resposta |
-|---|---|---|---|---|
-| POST | `/anuncios/{id}/mensagens` | Bearer | `curl -X POST "$BASE/anuncios/$ID/mensagens" -H "$AUTH" -H 'Content-Type: application/json' -d '{"conteudo":"Ainda está disponível?"}'` | `201` `MensagemResponseDTO` |
-| GET | `/anuncios/{id}/mensagens` | Bearer | `curl "$BASE/anuncios/$ID/mensagens?compradorId=33333333-3333-3333-3333-333333333333" -H "$AUTH"` | `200` lista de mensagens da conversa |
-| GET | `/mensagens/conversas` (alias: `/usuarios/me/conversas`) | Bearer | `curl "$BASE/mensagens/conversas" -H "$AUTH"` | `200` lista de `ConversaResponseDTO`, ordenada pela última mensagem |
-| PATCH | `/mensagens/{id}/lida` | Bearer, destinatário | `curl -X PATCH "$BASE/mensagens/44444444-4444-4444-4444-444444444444/lida" -H "$AUTH"` | `200` mensagem com `lidaEm` preenchido |
-
-Mensagens só trafegam entre o vendedor e o comprador de uma reserva ativa ou concluída do anúncio; terceiros recebem `403` (`codigo=ACESSO_NEGADO`) no envio e na listagem. `destinatarioId` no POST é obrigatório apenas quando o remetente é o vendedor e deve ser o comprador da reserva; quando o remetente é o comprador, a mensagem vai para o vendedor. O histórico de mensagens e a listagem de conversas não são paginados.
-
-`MensagemResponseDTO`:
-
-```json
-{
-  "id": "44444444-4444-4444-4444-444444444444",
-  "anuncioId": "11111111-1111-1111-1111-111111111111",
-  "remetenteId": "33333333-3333-3333-3333-333333333333",
-  "remetenteNome": "João Silva",
-  "destinatarioId": "55555555-5555-5555-5555-555555555555",
-  "conteudo": "Ainda está disponível?",
-  "criadoEm": "2026-11-22T16:00:00Z",
-  "lidaEm": null
-}
-```
-
-`ConversaResponseDTO`:
-
-```json
-{
-  "anuncioId": "11111111-1111-1111-1111-111111111111",
-  "anuncioTitulo": "Calculadora científica",
-  "anuncioStatus": "RESERVADO",
-  "compradorId": "33333333-3333-3333-3333-333333333333",
-  "vendedorId": "55555555-5555-5555-5555-555555555555",
-  "outroUsuarioId": "33333333-3333-3333-3333-333333333333",
-  "outroUsuarioNome": "João Silva",
-  "ultimaMensagem": "Ainda está disponível?",
-  "ultimaMensagemEm": "2026-11-22T16:00:00Z",
-  "mensagensNaoLidas": 1
-}
-```
-
 ## Reservas, conclusão e avaliações
 
 | Método | Rota | Auth | Exemplo | Resposta |
@@ -281,7 +238,7 @@ Mensagens só trafegam entre o vendedor e o comprador de uma reserva ativa ou co
 | POST | `/anuncios/{id}/avaliacoes` | Bearer, comprador da reserva concluída | `curl -X POST "$BASE/anuncios/$ID/avaliacoes" -H "$AUTH" -H 'Content-Type: application/json' -d '{"nota":5,"comentario":"Transação tranquila"}'` | `200` `AvaliacaoResponseDTO` (upsert por anúncio/avaliador) |
 | GET | `/usuarios/{id}/avaliacoes` | Bearer | `curl "$BASE/usuarios/55555555-5555-5555-5555-555555555555/avaliacoes" -H "$AUTH"` | `200` `{"media":4.5,"total":2,"avaliacoes":[...]}` |
 
-Uma reserva ativa expira automaticamente após `RESERVA_TTL` (padrão `PT24H`): o anúncio volta para `ATIVO` e a reserva passa a ter `status=EXPIRADA`. A expiração é aplicada ao consultar uma reserva, listar o histórico, criar/cancelar/concluir uma reserva ou trocar mensagens. `ReservaResponseDTO.status` é `ATIVA`, `CANCELADA`, `CONCLUIDA` ou `EXPIRADA`. A avaliação é apenas comprador → vendedor.
+Uma reserva ativa expira automaticamente após `RESERVA_TTL` (padrão `PT24H`): o anúncio volta para `ATIVO` e a reserva passa a ter `status=EXPIRADA`. A expiração é aplicada ao consultar uma reserva, listar o histórico, criar/cancelar/concluir uma reserva. `ReservaResponseDTO.status` é `ATIVA`, `CANCELADA`, `CONCLUIDA` ou `EXPIRADA`. A avaliação é apenas comprador → vendedor.
 
 `ReservaResponseDTO`:
 
@@ -322,16 +279,16 @@ Não denunciar próprio anúncio (`400`); duplicata pendente retorna `409`. `mot
 | POST | `/notificacoes/dispositivo` | Bearer | `curl -X POST "$BASE/notificacoes/dispositivo" -H "$AUTH" -H 'Content-Type: application/json' -d '{"token":"token-fcm-do-dispositivo"}'` | `201` vazio |
 | DELETE | `/notificacoes/dispositivo` | Bearer | `curl -X DELETE "$BASE/notificacoes/dispositivo" -H "$AUTH" -H 'Content-Type: application/json' -d '{"token":"token-fcm-do-dispositivo"}'` | `204` |
 
-Tipos produzidos: `MENSAGEM`, `RESERVA`, `CONCLUSAO`, `AVALIACAO`, `DENUNCIA`. O token FCM nunca é devolvido pela API. Sem `FCM_CREDENTIALS`, as notificações ficam apenas no banco (`LocalNotificadorPush`). Com FCM ativo, tokens recusados como inválidos/expirados (`UNREGISTERED`, `SENDER_ID_MISMATCH`, `INVALID_ARGUMENT` de registration token) são removidos automaticamente; falhas transitórias preservam o token. Tokens sem envio por mais de `FCM_DEVICE_TTL` (padrão `P90D`) são limpos em lotes de `FCM_CLEANUP_LOTE` (padrão `500`) quando um dispositivo é registrado ou uma notificação é enviada.
+Tipos produzidos: `RESERVA`, `CONCLUSAO`, `AVALIACAO`, `DENUNCIA`. O token FCM nunca é devolvido pela API. Sem `FCM_CREDENTIALS`, as notificações ficam apenas no banco (`LocalNotificadorPush`). Com FCM ativo, tokens recusados como inválidos/expirados (`UNREGISTERED`, `SENDER_ID_MISMATCH`, `INVALID_ARGUMENT` de registration token) são removidos automaticamente; falhas transitórias preservam o token. Tokens sem envio por mais de `FCM_DEVICE_TTL` (padrão `P90D`) são limpos em lotes de `FCM_CLEANUP_LOTE` (padrão `500`) quando um dispositivo é registrado ou uma notificação é enviada.
 
 `NotificacaoResponseDTO`:
 
 ```json
 {
   "id": "66666666-6666-6666-6666-666666666666",
-  "titulo": "Nova mensagem",
-  "mensagem": "Você recebeu uma mensagem sobre um anúncio",
-  "tipo": "MENSAGEM",
+  "titulo": "Anúncio reservado",
+  "mensagem": "Seu anúncio 'Calculadora científica' foi reservado",
+  "tipo": "RESERVA",
   "referenciaId": "11111111-1111-1111-1111-111111111111",
   "criadoEm": "2026-11-22T16:00:00Z",
   "lidaEm": null

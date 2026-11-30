@@ -75,7 +75,7 @@ class AutenticacaoIntegrationTest {
     @Test
     void rotaProtegidaDeveExigirAccessTokenValido() throws Exception {
         String jsonAnuncio = """
-                {"titulo":"Livro","preco":10.00,"categoria":"LIVROS"}
+                {"titulo":"Livro","preco":10.00,"categoria":"LIVROS","contato":"(85) 99999-9999"}
                 """;
 
         mockMvc.perform(post("/api/v1/anuncios")

@@ -92,7 +92,7 @@ public final class TestAutenticacao {
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"titulo":"%s","preco":10.00,"categoria":"LIVROS"}
+                                {"titulo":"%s","preco":10.00,"categoria":"LIVROS","contato":"(85) 99999-9999"}
                                 """.formatted(titulo)))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();

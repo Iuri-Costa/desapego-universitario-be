@@ -87,7 +87,7 @@ class CrudAnuncioIntegrationTest {
         mockMvc.perform(put("/api/v1/anuncios/{id}", id)
                         .header("Authorization", "Bearer " + dono)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"titulo\":\"Reservado\",\"preco\":10.00,\"categoria\":\"LIVROS\"}"))
+                        .content("{\"titulo\":\"Reservado\",\"preco\":10.00,\"categoria\":\"LIVROS\",\"contato\":\"(85) 99999-9999\"}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("CONFLITO"));
 

@@ -40,7 +40,7 @@ class NotificacaoIntegrationTest {
     private DispositivoFCMRepository dispositivoRepository;
 
     @Test
-    void mensagemDeveGerarNotificacaoParaODestinatario() throws Exception {
+    void reservaDeveGerarNotificacaoParaOVendedor() throws Exception {
         String emailVendedor = TestAutenticacao.novoEmail();
         TestAutenticacao.cadastrar(mockMvc, emailVendedor);
         String vendedor = TestAutenticacao.login(mockMvc, emailVendedor);
@@ -54,17 +54,11 @@ class NotificacaoIntegrationTest {
                         .header("Authorization", "Bearer " + comprador))
                 .andExpect(status().isOk());
 
-        mockMvc.perform(post("/api/v1/anuncios/{id}/mensagens", anuncioId)
-                        .header("Authorization", "Bearer " + comprador)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"conteudo\":\"Olá\"}"))
-                .andExpect(status().isCreated());
-
         mockMvc.perform(get("/api/v1/notificacoes")
                         .header("Authorization", "Bearer " + vendedor)
                         .param("size", "100"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[?(@.tipo == 'MENSAGEM')]").exists())
+                .andExpect(jsonPath("$.content[?(@.tipo == 'RESERVA')]").exists())
                 .andExpect(jsonPath("$.content[?(@.referenciaId == '" + anuncioId + "')]").exists());
 
         mockMvc.perform(get("/api/v1/notificacoes/nao-lidas")
@@ -76,7 +70,7 @@ class NotificacaoIntegrationTest {
                         .header("Authorization", "Bearer " + comprador)
                         .param("size", "100"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[?(@.tipo == 'MENSAGEM')]").doesNotExist());
+                .andExpect(jsonPath("$.content[?(@.tipo == 'RESERVA')]").doesNotExist());
     }
 
     @Test
@@ -94,20 +88,14 @@ class NotificacaoIntegrationTest {
                         .header("Authorization", "Bearer " + comprador))
                 .andExpect(status().isOk());
 
-        mockMvc.perform(post("/api/v1/anuncios/{id}/mensagens", anuncioId)
-                        .header("Authorization", "Bearer " + comprador)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"conteudo\":\"Olá\"}"))
-                .andExpect(status().isCreated());
-
         String corpo = mockMvc.perform(get("/api/v1/notificacoes")
                         .header("Authorization", "Bearer " + vendedor)
                         .param("size", "100"))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
-        List<String> mensagens = com.jayway.jsonpath.JsonPath.read(
-                corpo, "$.content[?(@.tipo == 'MENSAGEM')].id");
-        String id = mensagens.get(0);
+        List<String> notificacoes = com.jayway.jsonpath.JsonPath.read(
+                corpo, "$.content[?(@.tipo == 'RESERVA')].id");
+        String id = notificacoes.get(0);
         String contagem = mockMvc.perform(get("/api/v1/notificacoes/nao-lidas")
                         .header("Authorization", "Bearer " + vendedor))
                 .andExpect(status().isOk())

@@ -123,6 +123,11 @@ public class AnuncioService {
         Anuncio anuncio = buscarAnuncio(id);
         garantirDono(anuncio, buscarUsuario(emailUsuario));
         exigirStatusEditavel(anuncio);
+        dto.contato().ifPresent(contato -> {
+            if (contato.isBlank()) {
+                throw new ParametroInvalidoException("O contato é obrigatório");
+            }
+        });
 
         AnuncioMapper.aplicarCampos(anuncio, dto);
         return paraResponse(salvar(anuncio));

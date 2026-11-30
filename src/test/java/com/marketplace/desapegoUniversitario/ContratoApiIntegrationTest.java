@@ -42,6 +42,7 @@ class ContratoApiIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"titulo":"Caderno","preco":12.50,"categoria":"livros",
+                                 "contato":"(85) 99999-9999",
                                  "tipo":"doacao","condicao":"novo"}
                                 """))
                 .andExpect(status().isOk())

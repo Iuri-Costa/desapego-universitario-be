@@ -38,7 +38,8 @@ class AnuncioCamposIntegrationTest {
                                   "condicao":"SEMINOVO",
                                   "status":"ATIVO",
                                   "campus":"CAMPUS-2",
-                                  "localRetirada":"Biblioteca"
+                                  "localRetirada":"Biblioteca",
+                                  "contato":"(85) 99999-9999"
                                 }
                                 """))
                 .andExpect(status().isOk())
@@ -65,7 +66,7 @@ class AnuncioCamposIntegrationTest {
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"titulo":"Caderno","preco":10.00,"categoria":"PAPELARIA"}
+                                {"titulo":"Caderno","preco":10.00,"categoria":"PAPELARIA","contato":"(85) 99999-9999"}
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.tipo").value("VENDA"))
@@ -82,7 +83,7 @@ class AnuncioCamposIntegrationTest {
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"titulo":"Caderno","preco":10.00,"categoria":"PAPELARIA","tipo":"TROCA"}
+                                {"titulo":"Caderno","preco":10.00,"categoria":"PAPELARIA","tipo":"TROCA","contato":"(85) 99999-9999"}
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.codigo").value("REQUISICAO_INVALIDA"));

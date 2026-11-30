@@ -141,7 +141,7 @@ class NegociacaoIntegrationTest {
         String corpo = mockMvc.perform(post("/api/v1/anuncios")
                         .header("Authorization", "Bearer " + vendedor)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"titulo\":\"Mochila\",\"preco\":0,\"categoria\":\"OUTROS\",\"tipo\":\"DOACAO\"}"))
+                        .content("{\"titulo\":\"Mochila\",\"preco\":0,\"categoria\":\"OUTROS\",\"tipo\":\"DOACAO\",\"contato\":\"(85) 99999-9999\"}"))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         UUID anuncioId = UUID.fromString(com.jayway.jsonpath.JsonPath.read(corpo, "$.id"));
@@ -298,12 +298,6 @@ class NegociacaoIntegrationTest {
                 .andExpect(jsonPath("$.status").value("EXPIRADA"))
                 .andExpect(jsonPath("$.anuncioStatus").value("ATIVO"))
                 .andExpect(jsonPath("$.expiradaEm").exists());
-
-        mockMvc.perform(post("/api/v1/anuncios/{id}/mensagens", anuncioId)
-                        .header("Authorization", "Bearer " + primeiroComprador)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"conteudo\":\"Ainda está disponível?\"}"))
-                .andExpect(status().isForbidden());
 
         mockMvc.perform(post("/api/v1/anuncios/{id}/reserva", anuncioId)
                         .header("Authorization", "Bearer " + segundoComprador))

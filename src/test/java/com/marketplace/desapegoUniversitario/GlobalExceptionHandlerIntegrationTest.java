@@ -38,7 +38,7 @@ class GlobalExceptionHandlerIntegrationTest {
                 .andExpect(jsonPath("$.mensagem").value("Erro de validação"))
                 .andExpect(jsonPath("$.caminho").value("/api/v1/anuncios"))
                 .andExpect(jsonPath("$.erros[*].campo",
-                        containsInAnyOrder("titulo", "preco", "categoria")));
+                        containsInAnyOrder("titulo", "preco", "categoria", "contato")));
     }
 
     @Test

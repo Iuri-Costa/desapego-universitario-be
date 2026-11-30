@@ -133,7 +133,8 @@ class BuscaAnuncioIntegrationTest {
                                   "tipo":"%s",
                                   "categoria":"%s",
                                   "condicao":"%s",
-                                  "campus":"%s"
+                                  "campus":"%s",
+                                  "contato":"(85) 99999-9999"
                                 }
                                 """.formatted(titulo, descricao, preco, tipo, categoria, condicao, campus)))
                 .andExpect(status().isOk());

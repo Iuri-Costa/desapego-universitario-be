@@ -19,7 +19,7 @@ A API cobre o ciclo completo do marketplace:
 
 - **Conta:** cadastro com e-mail institucional, verificação, recuperação de senha, login JWT e rotação de refresh token.
 - **Anúncio:** criação, edição, busca paginada com filtros/ordenação, upload de imagens e moderação.
-- **Interação:** favoritos, mensagens entre comprador e vendedor, reserva, conclusão da negociação e avaliações.
+- **Interação:** favoritos, reserva, conclusão da negociação e avaliações. Comprador e vendedor negociam fora do app usando o contato informado no anúncio.
 - **Confiança:** denúncias com fila de moderação para administradores.
 - **Engajamento:** notificações no banco com push opcional via Firebase Cloud Messaging.
 - **Operação:** OpenAPI, Actuator, logs estruturados, cache, migrações versionadas e CI.
@@ -126,8 +126,6 @@ erDiagram
     USUARIO ||--o{ REFRESH_TOKEN : possui
     USUARIO ||--o{ USUARIO_TOKEN : possui
     USUARIO ||--o{ FAVORITO : registra
-    USUARIO ||--o{ MENSAGEM : envia
-    USUARIO ||--o{ MENSAGEM : recebe
     USUARIO ||--o{ RESERVA : compra
     USUARIO ||--o{ AVALIACAO : avalia
     USUARIO ||--o{ AVALIACAO : e_avaliado
@@ -138,7 +136,6 @@ erDiagram
 
     ANUNCIO ||--o{ ANUNCIO_IMAGEM : contem
     ANUNCIO ||--o{ FAVORITO : recebe
-    ANUNCIO ||--o{ MENSAGEM : assunto
     ANUNCIO ||--o{ RESERVA : assunto
     ANUNCIO ||--o{ AVALIACAO : assunto
     ANUNCIO ||--o{ DENUNCIA : assunto
@@ -204,15 +201,6 @@ erDiagram
         UUID usuario_id FK
         UUID anuncio_id FK
         Instant criado_em
-    }
-    MENSAGEM {
-        UUID id PK
-        UUID anuncio_id FK
-        UUID remetente_id FK
-        UUID destinatario_id FK
-        string conteudo
-        Instant criado_em
-        Instant lida_em
     }
     RESERVA {
         UUID id PK
@@ -433,9 +421,6 @@ Documentação completa, payloads e códigos de resposta em [docs/API.md](docs/A
 | --- | --- | --- |
 | POST / DELETE | `/api/v1/anuncios/{id}/favoritos` | Bearer; não permite próprio anúncio, duplicado retorna 409 |
 | GET | `/api/v1/usuarios/me/favoritos` | Bearer; paginado |
-| POST / GET | `/api/v1/anuncios/{id}/mensagens` | Bearer; somente comprador da reserva e vendedor |
-| GET | `/api/v1/mensagens/conversas` (alias: `/api/v1/usuarios/me/conversas`) | Bearer; lista conversas do usuário |
-| PATCH | `/api/v1/mensagens/{id}/lida` | Bearer |
 | POST / GET / DELETE | `/api/v1/anuncios/{id}/reserva` | Bearer; GET só para comprador/vendedor |
 | GET | `/api/v1/usuarios/me/reservas` | Bearer; histórico paginado, reservas expiram após `RESERVA_TTL` |
 | POST | `/api/v1/anuncios/{id}/conclusao` | Bearer |

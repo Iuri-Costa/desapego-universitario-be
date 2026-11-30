@@ -32,6 +32,7 @@ public record AnuncioRequestDTO(
         @NotNull(message = "A categoria é obrigatória")
         Categoria categoria,
 
+        @NotBlank(message = "O contato é obrigatório")
         @Size(max = 255, message = "O contato deve ter no máximo 255 caracteres")
         String contato,
 

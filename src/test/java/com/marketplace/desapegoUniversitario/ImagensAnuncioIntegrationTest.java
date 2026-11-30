@@ -129,6 +129,7 @@ class ImagensAnuncioIntegrationTest {
                         .header("Authorization", "Bearer " + token)
                         .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                         .content("{\"titulo\":\"Livro\",\"preco\":10.00,\"categoria\":\"LIVROS\","
+                                + "\"contato\":\"(85) 99999-9999\","
                                 + "\"imagem\":\"https://-site-externo/falso.jpg\"}"))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();

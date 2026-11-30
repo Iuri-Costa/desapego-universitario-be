@@ -23,7 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AutorizacaoIntegrationTest {
 
     private static final String ANUNCIO = """
-            {"titulo":"Livro alterado","preco":20.00,"categoria":"LIVROS"}
+            {"titulo":"Livro alterado","preco":20.00,"categoria":"LIVROS","contato":"(85) 99999-9999"}
             """;
 
     @Autowired
