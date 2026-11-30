@@ -9,7 +9,8 @@ livros, eletrônicos, móveis e outros itens dentro do campus. Projeto do desafi
 processo seletivo do Laboratório Vortex (Unifor), etapa VORTEX 2026.2.
 
 Este repositório contém apenas o backend, uma API REST em Spring Boot. O frontend fica no
-repositório separado `desapego-universitario-fe`.
+repositório separado `desapego-universitario-front-kotlin` e é publicado em
+`https://desapego-universitario-front.pages.dev`.
 
 ---
 
