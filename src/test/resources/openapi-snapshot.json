@@ -467,18 +467,6 @@
         },
         "type" : "object"
       },
-      "GoogleLoginDTO" : {
-        "description" : "ID token obtido do Google Sign-In",
-        "properties" : {
-          "idToken" : {
-            "description" : "ID token (JWT) emitido pelo Google para este client id",
-            "minLength" : 1,
-            "type" : "string"
-          }
-        },
-        "required" : [ "idToken" ],
-        "type" : "object"
-      },
       "ImagemResponseDTO" : {
         "properties" : {
           "capa" : {
@@ -3515,96 +3503,6 @@
           }
         },
         "tags" : [ "Negociações" ]
-      }
-    },
-    "/api/v1/auth/google" : {
-      "post" : {
-        "description" : "Valida o ID token do Google e emite tokens próprios; cria a conta institucional na primeira vez.",
-        "operationId" : "google",
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/GoogleLoginDTO"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/TokenResponseDTO"
-                }
-              }
-            },
-            "description" : "Tokens emitidos"
-          },
-          "400" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ErroResponse"
-                }
-              }
-            },
-            "description" : "Domínio institucional não aceito ou requisição inválida"
-          },
-          "401" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ErroResponse"
-                }
-              }
-            },
-            "description" : "ID token do Google inválido"
-          },
-          "403" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ErroResponse"
-                }
-              }
-            },
-            "description" : "Sem permissão para a operação"
-          },
-          "404" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ErroResponse"
-                }
-              }
-            },
-            "description" : "Recurso não encontrado"
-          },
-          "409" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ErroResponse"
-                }
-              }
-            },
-            "description" : "Conflito de estado"
-          },
-          "429" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ErroResponse"
-                }
-              }
-            },
-            "description" : "Limite de requisições excedido"
-          }
-        },
-        "summary" : "Entra com a conta do Google",
-        "tags" : [ "Autenticação" ]
       }
     },
     "/api/v1/auth/login" : {

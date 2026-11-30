@@ -73,7 +73,6 @@ Erros de validação preenchem `erros`, por exemplo:
 Login e cadastro usam janela deslizante por IP **e** por e-mail (IP no filtro; e-mail nos services, via `LimitadorRequisicoes`). As rotas cobertas são:
 
 - `POST /api/v1/auth/login`
-- `POST /api/v1/auth/google`
 - `POST /api/v1/usuarios/login` (alias legado, **deprecated** — substituto: `/auth/login`)
 - `POST /api/v1/usuarios/cadastro`
 
@@ -86,7 +85,6 @@ O limite por IP usa `request.getRemoteAddr()`. Em produção, `server.forward-he
 - O cadastro aceita somente domínios configurados em `EMAIL_DOMINIOS_INSTITUCIONAIS` (padrão `edu.br,edu,ac.br`).
 - Para evitar enumeração, `POST /cadastro` sempre responde `200` com a mesma mensagem, mesmo para e-mail já cadastrado.
 - Login exige e-mail verificado.
-- `POST /api/v1/auth/google` aceita um ID token do Google (`idToken`). O backend valida emissor, audiência, expiração e `email_verified` pelo endpoint `tokeninfo` do Google, aceitando apenas os client IDs configurados em `GOOGLE_CLIENT_IDS` (ou `GOOGLE_CLIENT_ID`). A conta é criada automaticamente quando o e-mail é institucional; se já existir, é usada sem alterar a senha local. A resposta é a mesma de `/auth/login` e o refresh continua sendo de uso único.
 - Roles: `USUARIO` (padrão) e `ADMIN`.
 - Não existe endpoint público para criar/promover ADMIN. Defina `ADMIN_BOOTSTRAP_EMAIL` com o e-mail de uma conta **já cadastrada e verificada** e reinicie a aplicação: a promoção ocorre somente na inicialização. Rotas administrativas também têm `@PreAuthorize("hasRole('ADMIN')")`.
 
@@ -124,7 +122,6 @@ Envelope retornado por buscas paginadas:
 | Método | Rota | Auth | Exemplo | Resposta |
 |---|---|---|---|---|
 | POST | `/auth/login` | Pública, limitada | `curl -X POST "$BASE/auth/login" -H 'Content-Type: application/json' -d '{"email":"aluno@universidade.edu.br","senha":"Senha@12345"}'` | `200` `TokenResponseDTO` |
-| POST | `/auth/google` | Pública, limitada | `curl -X POST "$BASE/auth/google" -H 'Content-Type: application/json' -d '{"idToken":"<id token do Google>"}'` | `200` `TokenResponseDTO`; `400` domínio não institucional; `401` ID token inválido |
 | POST | `/auth/refresh` | Pública | `curl -X POST "$BASE/auth/refresh" -H 'Content-Type: application/json' -d '{"refreshToken":"<refresh>"}'` | `200` novos tokens; `401` se inválido/reutilizado |
 | POST | `/auth/logout` | Bearer | `curl -X POST "$BASE/auth/logout" -H "$AUTH"` | `204`; revoga a família de refresh tokens |
 
